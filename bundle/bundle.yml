@@ -1,0 +1,35 @@
+schema_version: "1.1"
+
+bundle:
+  id: sdpilon-speckit-toolbox
+  name: "sdpilon SpecKit toolbox"
+  version: "1.0.0"
+  role: "developer"
+  description: "Curated OpenCode Spec Kit toolbox: shared question-picker preset and interactive analysis-review extension."
+  author: "sdpilon"
+  license: "MIT"
+
+requires:
+  speckit_version: ">=1.4.8"
+
+integration:
+  id: opencode
+
+provides:
+  presets:
+    - id: opencode-ask-questions
+      version: "2.1.0"
+      priority: 10
+      strategy: replace
+  extensions:
+    - id: analysis-review
+      version: "1.0.0"
+      priority: 10
+
+tags:
+  - "opencode"
+  - "question"
+  - "preset"
+  - "extension"
+  - "toolbox"
+  - "spec-kit-bundle"
