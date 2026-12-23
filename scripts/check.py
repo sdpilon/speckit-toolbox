@@ -326,6 +326,11 @@ def check_bundle_manifest() -> list[str]:
         errors.append("catalogs/workflows.json: pipeline version must be 1.1.0")
     elif not str(workflows["pipeline"].get("url", "")).startswith("https://"):
         errors.append("catalogs/workflows.json: pipeline url must be HTTPS")
+    elif workflows["pipeline"].get("requires") != {
+        "speckit_version": ">=0.11.2",
+        "integrations": {"any": ["claude", "copilot", "gemini", "opencode"]},
+    }:
+        errors.append("catalogs/workflows.json: pipeline requires must match upstream workflow.yml")
     return errors
 
 

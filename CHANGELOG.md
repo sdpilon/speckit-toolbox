@@ -11,6 +11,7 @@
 ### Changed
 
 - Slimmed `catalogs/workflows.json` to the `pipeline` entry only; default official workflows now resolve directly from the default catalog.
+- Fixed the `pipeline` catalog entry's `requires.integrations` metadata to match the upstream workflow manifest so catalog-based installation succeeds.
 - Made `dist/*.zip` builds reproducible and extended `scripts/check.py` to verify catalog version pins, release URLs, and SHA-256 digests against the built package sources.
 - Bumped bundle `sdpilon-speckit-toolbox` to `1.2.0`.
 
