@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -13,6 +14,10 @@ ROOT = SCRIPTS_DIR.parent
 sys.path.insert(0, str(SCRIPTS_DIR))
 
 import build  # noqa: E402
+
+RAW_CATALOG_BASE = "https://raw.githubusercontent.com/sdpilon/speckit-toolbox/main/catalogs"
+RELEASE_TAG = "v1.2.0"
+RELEASE_BASE = f"https://github.com/sdpilon/speckit-toolbox/releases/download/{RELEASE_TAG}"
 
 REQUIRED_FILES = [
     "shared/question-protocol.md",
@@ -26,6 +31,9 @@ REQUIRED_FILES = [
     "extensions/analysis-review/commands/speckit.analysis-review.walk.md",
     "bundle/bundle.yml",
     "bundle/README.md",
+    "catalogs/bundles.json",
+    "catalogs/extensions.json",
+    "catalogs/presets.json",
     "catalogs/workflows.json",
     "scripts/build.py",
     "scripts/check.py",
@@ -129,6 +137,114 @@ def _manifest_scalar(manifest: str, key: str) -> str | None:
     return match.group(1).strip() if match else None
 
 
+def _catalog_entry_errors(
+    catalog_name: str,
+    entry_id: str,
+    entry: object,
+    *,
+    expected_version: str | None,
+    filename: str,
+    package_dir: Path,
+) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(entry, dict):
+        return [f"catalogs/{catalog_name}: entry {entry_id} must be an object"]
+    if entry.get("id") != entry_id:
+        errors.append(f"catalogs/{catalog_name}: {entry_id} id must be {entry_id}")
+    if expected_version is not None and entry.get("version") != expected_version:
+        errors.append(f"catalogs/{catalog_name}: {entry_id} version must be {expected_version}")
+    expected_url = f"{RELEASE_BASE}/{filename}"
+    if entry.get("download_url") != expected_url:
+        errors.append(f"catalogs/{catalog_name}: {entry_id} download_url must be {expected_url}")
+    expected_sha = hashlib.sha256(build.package_zip_bytes(package_dir)).hexdigest()
+    if entry.get("sha256") != expected_sha:
+        errors.append(f"catalogs/{catalog_name}: {entry_id} sha256 does not match {filename}")
+    return errors
+
+
+def _check_single_entry_catalog(
+    catalog_name: str,
+    root_key: str,
+    entry_id: str,
+    *,
+    expected_version: str | None,
+    filename: str,
+    package_dir: Path,
+) -> list[str]:
+    path = ROOT / "catalogs" / catalog_name
+    try:
+        catalog = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"catalogs/{catalog_name}: invalid JSON: {exc}"]
+    errors: list[str] = []
+    if catalog.get("schema_version") != "1.0":
+        errors.append(f"catalogs/{catalog_name}: schema_version must be 1.0")
+    expected_catalog_url = f"{RAW_CATALOG_BASE}/{catalog_name}"
+    if catalog.get("catalog_url") != expected_catalog_url:
+        errors.append(f"catalogs/{catalog_name}: catalog_url must be {expected_catalog_url}")
+    entries = catalog.get(root_key)
+    if not isinstance(entries, dict) or set(entries) != {entry_id}:
+        errors.append(f"catalogs/{catalog_name}: {root_key} must contain only {entry_id}")
+        return errors
+    errors.extend(
+        _catalog_entry_errors(
+            catalog_name,
+            entry_id,
+            entries[entry_id],
+            expected_version=expected_version,
+            filename=filename,
+            package_dir=package_dir,
+        )
+    )
+    return errors
+
+
+def check_catalogs() -> list[str]:
+    errors: list[str] = []
+    preset_manifest = (ROOT / "presets/opencode-ask-questions/preset.yml").read_text(
+        encoding="utf-8"
+    )
+    extension_manifest = (ROOT / "extensions/analysis-review/extension.yml").read_text(
+        encoding="utf-8"
+    )
+    bundle_manifest = (ROOT / "bundle/bundle.yml").read_text(encoding="utf-8")
+    preset_version = _manifest_scalar(preset_manifest, "version")
+    extension_version = _manifest_scalar(extension_manifest, "version")
+    bundle_version = _manifest_scalar(bundle_manifest, "version")
+
+    errors.extend(
+        _check_single_entry_catalog(
+            "presets.json",
+            "presets",
+            "opencode-ask-questions",
+            expected_version=preset_version,
+            filename=f"opencode-ask-questions-{preset_version}.zip",
+            package_dir=build.PRESET_DIR,
+        )
+    )
+    errors.extend(
+        _check_single_entry_catalog(
+            "extensions.json",
+            "extensions",
+            "analysis-review",
+            expected_version=extension_version,
+            filename=f"analysis-review-{extension_version}.zip",
+            package_dir=build.EXTENSION_DIR,
+        )
+    )
+    errors.extend(
+        _check_single_entry_catalog(
+            "bundles.json",
+            "bundles",
+            "sdpilon-speckit-toolbox",
+            expected_version=bundle_version,
+            filename=f"sdpilon-speckit-toolbox-{bundle_version}.zip",
+            package_dir=build.BUNDLE_DIR,
+        )
+    )
+    return errors
+
+
 def check_bundle_manifest() -> list[str]:
     errors: list[str] = []
     manifest = (ROOT / "bundle/bundle.yml").read_text(encoding="utf-8")
@@ -222,6 +338,7 @@ def main() -> int:
     errors.extend(check_preset_manifest())
     errors.extend(check_extension_manifest())
     errors.extend(check_bundle_manifest())
+    errors.extend(check_catalogs())
     if errors:
         for error in errors:
             print(f"error: {error}", file=sys.stderr)

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import io
 import re
 import sys
 import zipfile
@@ -79,12 +80,27 @@ def manifest_version(manifest: Path) -> str:
     raise ValueError(f"version not found in {manifest}")
 
 
-def package_zip(package_dir: Path, destination: Path) -> Path:
+FIXED_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
+
+
+def package_zip_bytes(package_dir: Path) -> bytes:
+    """Return a reproducible zip archive for *package_dir*."""
     files = sorted(path for path in package_dir.rglob("*") if path.is_file())
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in files:
-            archive.write(path, arcname=path.relative_to(package_dir).as_posix())
+            arcname = path.relative_to(package_dir).as_posix()
+            info = zipfile.ZipInfo(filename=arcname, date_time=FIXED_TIMESTAMP)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            mode = 0o755 if path.stat().st_mode & 0o111 else 0o644
+            info.external_attr = mode << 16
+            archive.writestr(info, path.read_bytes())
+    return buffer.getvalue()
+
+
+def package_zip(package_dir: Path, destination: Path) -> Path:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_bytes(package_zip_bytes(package_dir))
     print(f"built {destination.relative_to(ROOT)}")
     return destination
 

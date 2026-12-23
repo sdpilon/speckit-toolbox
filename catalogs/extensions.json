@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-23T00:00:00Z",
+  "catalog_url": "https://raw.githubusercontent.com/sdpilon/speckit-toolbox/main/catalogs/extensions.json",
+  "extensions": {
+    "analysis-review": {
+      "id": "analysis-review",
+      "name": "Interactive Analysis Review",
+      "version": "1.0.0",
+      "description": "Adds an optional interactive walk through /speckit.analyze findings, asking one OpenCode question per finding in severity order with recommended remediation options.",
+      "author": "sdpilon",
+      "repository": "https://github.com/sdpilon/speckit-toolbox",
+      "license": "MIT",
+      "download_url": "https://github.com/sdpilon/speckit-toolbox/releases/download/v1.2.0/analysis-review-1.0.0.zip",
+      "sha256": "93d829b2019c35103c815620efad6930f2d3d638b4c43a998fe8b39b1da1bf30",
+      "requires": {
+        "speckit_version": ">=1.4.8"
+      },
+      "provides": {
+        "commands": 1,
+        "templates": 0,
+        "scripts": 0,
+        "hooks": 1
+      },
+      "tags": [
+        "opencode",
+        "question",
+        "analysis",
+        "review",
+        "hook",
+        "spec-kit-extension"
+      ]
+    }
+  }
+}

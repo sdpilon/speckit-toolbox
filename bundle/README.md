@@ -19,17 +19,27 @@ Curated OpenCode Spec Kit toolkit containing:
 - **bundle `assess`** `1.0.0` (source: `default`, unmodified) — expands to
   extension `assess` and workflow `assess`
 
-Register both workflow catalogs in a project before install:
+Register the default and toolbox catalogs in an initialized project before
+install. `--install-allowed` is required for preset and extension catalogs;
+project-level preset/extension catalog config replaces built-in defaults, so
+include the default catalogs too:
 
 ```sh
+specify preset catalog add https://raw.githubusercontent.com/github/spec-kit/main/presets/catalog.json --name default --install-allowed
+specify preset catalog add https://raw.githubusercontent.com/sdpilon/speckit-toolbox/main/catalogs/presets.json --name sdpilon-toolbox --install-allowed
+specify extension catalog add https://raw.githubusercontent.com/github/spec-kit/main/extensions/catalog.json --name default --install-allowed
+specify extension catalog add https://raw.githubusercontent.com/sdpilon/speckit-toolbox/main/catalogs/extensions.json --name sdpilon-toolbox --install-allowed
 specify workflow catalog add https://raw.githubusercontent.com/github/spec-kit/main/workflows/catalog.json --name default
 specify workflow catalog add https://raw.githubusercontent.com/sdpilon/speckit-toolbox/main/catalogs/workflows.json --name sdpilon-toolbox
+specify bundle catalog add https://raw.githubusercontent.com/sdpilon/speckit-toolbox/main/catalogs/bundles.json --id sdpilon-toolbox --policy install-allowed
 ```
 
-This bundle pins component versions for reproducible installs. Install it from
-a local checkout/artifact with `specify bundle install ./bundle` (requirements:
-the component catalogs must contain the pinned component versions), or build
-with `specify bundle build --path bundle --output dist`.
+This bundle pins component versions for reproducible installs. Install it
+through the catalog stack with `specify bundle install sdpilon-speckit-toolbox`,
+or from a local checkout/artifact with `specify bundle install ./bundle` /
+`specify bundle install dist/sdpilon-speckit-toolbox-1.2.0.zip` (the pinned
+component catalogs must be registered). Build with
+`specify bundle build --path bundle --output dist`.
 
 For local development without catalogs, install components directly:
 

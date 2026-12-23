@@ -13,6 +13,8 @@ This repository is a standalone Spec Kit toolbox containing:
   `speckit.analysis-review.walk` and the optional `after_analyze` hook.
 - `bundle/` — `sdpilon-speckit-toolbox` bundle manifest pinning the curated
   component set.
+- `catalogs/` — install-allowed catalog JSON for the custom preset, extension,
+  bundle release zips, and the unmodified upstream `pipeline` workflow.
 - Future customizations should get their own directory under `presets/`,
   `extensions/`, `workflows/`, or `steps/` as appropriate, plus an entry in
   `bundle/bundle.yml` when they belong in the curated install set. For
@@ -76,8 +78,10 @@ Preserve the existing workflow-specific behavior:
    ```
 
    `specify bundle validate/build --path <checkout>/bundle` checks/builds the
-   bundle manifest. `specify bundle install` requires the pinned component
-   versions to be available in active install-allowed catalogs.
+   bundle manifest. To test catalog resolution, register the published default
+   and toolbox catalogs as shown in the README, then run
+   `specify bundle validate --path <checkout>/bundle` or
+   `specify bundle install sdpilon-speckit-toolbox` in the throwaway project.
 
 4. Follow [`tests/fresh-agent-validation.md`](tests/fresh-agent-validation.md):
    exercise `/speckit.clarify`, `/speckit.checklist`, and
@@ -120,7 +124,10 @@ Always test against a throwaway project, never a real project.
   catalog, `catalogs/workflows.json` is an install-allowed private catalog
   containing only the pinned upstream `pipeline` metadata. Official workflows
   and bundles such as `speckit`, `bugfix`, and `assess` stay pinned directly to
-  the default catalogs.
+  the default catalogs. The custom packages are published through
+  `catalogs/presets.json`, `catalogs/extensions.json`, and
+  `catalogs/bundles.json`; `scripts/check.py` verifies their version pins,
+  release URLs, and SHA-256 digests against reproducible `dist/` artifacts.
 
 ## Pull requests
 
@@ -133,24 +140,37 @@ Always test against a throwaway project, never a real project.
 
 1. Bump the relevant version in `presets/*/preset.yml`,
    `extensions/*/extension.yml`, and/or `bundle/bundle.yml`.
-2. Add a new section to `CHANGELOG.md`.
-3. Run `python3 scripts/check.py`, `python3 scripts/build.py --dist`, and
-   `specify bundle build --path bundle --output dist`.
-4. Commit, tag, and push; attach the generated zips from `dist/` to the GitHub
+2. Update `catalogs/presets.json`, `catalogs/extensions.json`, and
+   `catalogs/bundles.json` with the new version, release tag URL
+   (`https://github.com/sdpilon/speckit-toolbox/releases/download/vX.Y.Z/...`),
+   and SHA-256 digest from `python3 scripts/build.py --dist`. Keep `RELEASE_TAG`
+   and `RELEASE_BASE` in `scripts/check.py` in sync with the release tag.
+3. Add a new section to `CHANGELOG.md`.
+4. Run `python3 scripts/check.py`, `python3 scripts/build.py --dist`, and
+   `specify bundle build --path bundle --output dist`. `scripts/check.py`
+   validates catalog digests against reproducible archives built from the
+   current package sources; `specify bundle build` produces a byte-identical
+   bundle zip.
+5. Commit, tag, and push; attach the generated zips from `dist/` to the GitHub
    release:
 
    ```bash
    git commit -am "release: vX.Y.Z"
    git tag -s vX.Y.Z -m "release: vX.Y.Z"
    git push origin main vX.Y.Z
-   gh release create vX.Y.Z dist/*.zip --generate-notes
+   gh release create vX.Y.Z \
+     dist/opencode-ask-questions-<version>.zip \
+     dist/analysis-review-<version>.zip \
+     dist/sdpilon-speckit-toolbox-<version>.zip \
+     --generate-notes
    ```
 
    `tag.gpgSign=true` makes annotated tags signed by default. Always pass
    `-m`: without a message Git opens an editor, which hangs in non-interactive
-   agent sessions. `-s` makes the signing intent explicit.
-
-5. To make `specify bundle install <id>` work from the catalog stack, publish
-   install-allowed catalog JSON files for the released component zips and
-   register them with `specify preset catalog add`, `specify extension catalog
-   add`, and `specify bundle catalog add` as applicable.
+   agent sessions. `-s` makes the signing intent explicit. Attach only the
+   current release versions, not older zips that may remain in `dist/`.
+6. Verify the published catalogs resolve in a throwaway project by registering
+   them as shown in the README (`--install-allowed` is required for preset and
+   extension catalogs) and running
+   `specify bundle validate --path <checkout>/bundle` and
+   `specify bundle install sdpilon-speckit-toolbox`.

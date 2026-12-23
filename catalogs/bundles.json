@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-23T00:00:00Z",
+  "catalog_url": "https://raw.githubusercontent.com/sdpilon/speckit-toolbox/main/catalogs/bundles.json",
+  "bundles": {
+    "sdpilon-speckit-toolbox": {
+      "id": "sdpilon-speckit-toolbox",
+      "name": "sdpilon SpecKit toolbox",
+      "version": "1.2.0",
+      "role": "developer",
+      "description": "Curated OpenCode Spec Kit toolbox: shared question-picker preset, interactive analysis-review extension, Guided SDD Pipeline and default Full SDD Cycle workflows, and the default bugfix and assess bundles.",
+      "author": "sdpilon",
+      "license": "MIT",
+      "download_url": "https://github.com/sdpilon/speckit-toolbox/releases/download/v1.2.0/sdpilon-speckit-toolbox-1.2.0.zip",
+      "sha256": "65053778867b1a7a2638551568825f990789343343e5186c7f10ae0f8060e8d6",
+      "repository": "https://github.com/sdpilon/speckit-toolbox",
+      "requires": {
+        "speckit_version": ">=1.4.8"
+      },
+      "provides": {
+        "extensions": 1,
+        "presets": 1,
+        "steps": 0,
+        "workflows": 2
+      },
+      "tags": [
+        "opencode",
+        "question",
+        "preset",
+        "extension",
+        "workflow",
+        "bundle",
+        "sdd",
+        "toolbox",
+        "spec-kit-bundle"
+      ]
+    }
+  }
+}

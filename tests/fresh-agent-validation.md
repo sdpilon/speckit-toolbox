@@ -26,11 +26,15 @@ OpenCode subagent or session. Do not point the test at a real project.
         pointing at `speckit.analysis-review.walk`.
 - [ ] `specify bundle build --path bundle --output dist` builds
       `dist/sdpilon-speckit-toolbox-1.2.0.zip` containing `bundle.yml` and
-      `README.md`; register both the default workflow catalog and
-      `catalogs/workflows.json` after publishing it (`--name default` and
-      `--name sdpilon-toolbox`) and confirm `speckit`, `pipeline`, `bugfix`,
-      and `assess` refs resolve (custom preset/extension refs still need their
-      own install-allowed catalogs until published).
+      `README.md`.
+- [ ] In a temporary Spec Kit project, register the default and toolbox
+      catalogs as shown in the README, including `--install-allowed` for the
+      preset and extension catalogs. Confirm `specify bundle validate --path
+      <repo>/bundle` reports the bundle is well-formed and valid (including
+      `opencode-ask-questions`, `analysis-review`, `speckit`, `pipeline`,
+      `bugfix`, and `assess`), and confirm
+      `specify bundle install sdpilon-speckit-toolbox` installs the full
+      component set.
 
 ## Preset regression checks
 

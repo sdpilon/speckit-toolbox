@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-23T00:00:00Z",
+  "catalog_url": "https://raw.githubusercontent.com/sdpilon/speckit-toolbox/main/catalogs/presets.json",
+  "presets": {
+    "opencode-ask-questions": {
+      "id": "opencode-ask-questions",
+      "name": "OpenCode Ask Questions",
+      "version": "2.1.0",
+      "description": "Upgrades /speckit.clarify and /speckit.checklist on OpenCode from Markdown-table prompts to the native question picker, with a recommended option and reasoning on every question.",
+      "author": "sdpilon",
+      "repository": "https://github.com/sdpilon/speckit-toolbox",
+      "license": "MIT",
+      "download_url": "https://github.com/sdpilon/speckit-toolbox/releases/download/v1.2.0/opencode-ask-questions-2.1.0.zip",
+      "sha256": "68531edb9181907acfd1f584845f4715c61d40081e567e5fbc6e5a9d6ea76008",
+      "requires": {
+        "speckit_version": ">=1.4.8"
+      },
+      "provides": {
+        "commands": 2,
+        "templates": 0
+      },
+      "tags": [
+        "opencode",
+        "question",
+        "clarify",
+        "checklist",
+        "spec-kit-preset"
+      ]
+    }
+  }
+}

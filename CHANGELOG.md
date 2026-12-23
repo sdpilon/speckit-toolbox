@@ -5,11 +5,13 @@
 ### Added
 
 - Bundled the default `speckit` workflow (v1.0.2) and the default `bugfix` (v1.0.3) and `assess` (v1.0.0) bundles in `bundle/bundle.yml`.
-- Documented registering both the default workflow catalog and the toolbox workflow catalog.
+- Added install-allowed catalogs for the custom preset (`catalogs/presets.json`), extension (`catalogs/extensions.json`), and bundle (`catalogs/bundles.json`) release zips, enabling `specify bundle validate` and catalog-based `specify bundle install sdpilon-speckit-toolbox`.
+- Documented registering the default and toolbox preset, extension, workflow, and bundle catalogs, including the required `--install-allowed` flag for preset and extension catalogs.
 
 ### Changed
 
 - Slimmed `catalogs/workflows.json` to the `pipeline` entry only; default official workflows now resolve directly from the default catalog.
+- Made `dist/*.zip` builds reproducible and extended `scripts/check.py` to verify catalog version pins, release URLs, and SHA-256 digests against the built package sources.
 - Bumped bundle `sdpilon-speckit-toolbox` to `1.2.0`.
 
 ## 1.1.0 - 2026-12-22

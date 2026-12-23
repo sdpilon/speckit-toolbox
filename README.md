@@ -67,30 +67,46 @@ and report order within a severity.
 - `bugfix` `1.0.3` bundle (source `default`; expands to extension `bug` + workflow `bugfix`)
 - `assess` `1.0.0` bundle (source `default`; expands to extension `assess` + workflow `assess`)
 
-It targets the `opencode` integration and is intended as the curated one-command
-install setup. `pipeline` is community-authored and not in the default
-install-allowed workflow catalog, so `catalogs/workflows.json` is an
-install-allowed private catalog containing only the pinned upstream `pipeline`
-metadata. Register both the default workflow catalog and the toolbox catalog in
-a project before bundle install:
+It targets the `opencode` integration and is the curated one-command install
+setup. The `catalogs/` directory publishes install-allowed catalogs for the
+preset, extension, and bundle release zips, plus the unmodified upstream
+`pipeline` workflow (which is community-authored and not in the default
+install-allowed workflow catalog).
+
+Register the default catalogs and the toolbox catalogs in an initialized project
+before installing. `--install-allowed` is required for preset and extension
+catalogs; project-level preset/extension catalog config replaces the built-in
+default stack, so include the default catalogs too:
 
 ```sh
+specify preset catalog add https://raw.githubusercontent.com/github/spec-kit/main/presets/catalog.json --name default --install-allowed
+specify preset catalog add https://raw.githubusercontent.com/sdpilon/speckit-toolbox/main/catalogs/presets.json --name sdpilon-toolbox --install-allowed
+specify extension catalog add https://raw.githubusercontent.com/github/spec-kit/main/extensions/catalog.json --name default --install-allowed
+specify extension catalog add https://raw.githubusercontent.com/sdpilon/speckit-toolbox/main/catalogs/extensions.json --name sdpilon-toolbox --install-allowed
 specify workflow catalog add https://raw.githubusercontent.com/github/spec-kit/main/workflows/catalog.json --name default
 specify workflow catalog add https://raw.githubusercontent.com/sdpilon/speckit-toolbox/main/catalogs/workflows.json --name sdpilon-toolbox
+specify bundle catalog add https://raw.githubusercontent.com/sdpilon/speckit-toolbox/main/catalogs/bundles.json --id sdpilon-toolbox --policy install-allowed
 ```
 
-Build the bundle with:
+From the toolbox checkout, validate and build the bundle:
 
 ```sh
+specify bundle validate --path bundle
 specify bundle build --path bundle --output dist
+```
+
+In the initialized project (with the catalogs registered), install it by ID or
+from the local build (the catalogs are still required for pinned references):
+
+```sh
+specify bundle install sdpilon-speckit-toolbox
+# or:
+specify bundle install <path-to-toolbox>/dist/sdpilon-speckit-toolbox-1.2.0.zip
 ```
 
 Installing through `specify bundle install` resolves pinned components through
 the active Spec Kit catalogs. For local development without catalogs, install
-the component directories directly with `--dev` (below). To publish a
-one-command catalog install, host install-allowed catalog JSON files for the
-released component zips and register them with `specify preset catalog add`,
-`specify extension catalog add`, and `specify bundle catalog add`.
+the component directories directly with `--dev` (below).
 
 ## Local installation and development
 
@@ -110,11 +126,11 @@ specify extension add --dev ./extensions/analysis-review
 # or: ./scripts/install-dev.sh
 ```
 
-From release assets once published:
+From the `v1.2.0` release assets:
 
 ```sh
-specify preset add --from https://github.com/sdpilon/speckit-toolbox/releases/download/<tag>/opencode-ask-questions-<version>.zip
-specify extension add analysis-review --from https://github.com/sdpilon/speckit-toolbox/releases/download/<tag>/analysis-review-<version>.zip
+specify preset add --from https://github.com/sdpilon/speckit-toolbox/releases/download/v1.2.0/opencode-ask-questions-2.1.0.zip
+specify extension add analysis-review --from https://github.com/sdpilon/speckit-toolbox/releases/download/v1.2.0/analysis-review-1.0.0.zip
 ```
 
 Verify with `specify preset info opencode-ask-questions` and
@@ -166,6 +182,7 @@ versions.
 
 ```text
 bundle/                                  # sdpilon-speckit-toolbox bundle manifest + README
+catalogs/                                # install-allowed preset/extension/bundle/workflow catalogs
 extensions/analysis-review/              # analysis-review extension package
 presets/opencode-ask-questions/          # opencode-ask-questions preset package
 shared/question-protocol.md              # canonical picker/question contract
@@ -176,8 +193,8 @@ tests/                                   # 012 fixture + fresh-agent validation 
 
 ```sh
 python3 scripts/build.py          # render command files
-python3 scripts/check.py          # verify sync/manifests/bundle pins
-python3 scripts/build.py --dist   # build dist/*.zip release artifacts
+python3 scripts/check.py          # verify sync/manifests/bundle pins/catalog digests
+python3 scripts/build.py --dist   # build reproducible dist/*.zip release artifacts
 ```
 
 See [`tests/fresh-agent-validation.md`](tests/fresh-agent-validation.md) for the
