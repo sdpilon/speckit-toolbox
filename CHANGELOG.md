@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0 - 2026-12-22
+
+### Added
+
+- Bundled the unmodified **Guided SDD Pipeline** (`pipeline` v1.1.0) in `bundle/bundle.yml`.
+- Added `catalogs/workflows.json`, an install-allowed private workflow catalog mirroring the pinned upstream `pipeline` metadata plus the default official workflows.
+- Added `workflows` pin and catalog verification to `scripts/check.py`.
+
+### Changed
+
+- Bumped bundle `sdpilon-speckit-toolbox` to `1.1.0`.
+
 ## 1.0.0 - 2026-12-22
 
 ### Added

@@ -26,6 +26,7 @@ REQUIRED_FILES = [
     "extensions/analysis-review/commands/speckit.analysis-review.walk.md",
     "bundle/bundle.yml",
     "bundle/README.md",
+    "catalogs/workflows.json",
     "scripts/build.py",
     "scripts/check.py",
     "scripts/install-dev.sh",
@@ -154,9 +155,24 @@ def check_bundle_manifest() -> list[str]:
             errors.append(
                 f"bundle/bundle.yml: does not pin {component} at current version {version}"
             )
-    for component in ("opencode-ask-questions", "analysis-review"):
+    for component in ("opencode-ask-questions", "analysis-review", "pipeline"):
         if f"id: {component}" not in manifest:
             errors.append(f"bundle/bundle.yml: missing component id {component}")
+    if not re.search(
+        r"workflows:\s*\n\s+- id: pipeline\s*\n\s+version: \"1\.1\.0\"\s*\n\s+source: sdpilon-toolbox",
+        manifest,
+    ):
+        errors.append(
+            "bundle/bundle.yml: missing workflows pin pipeline 1.1.0 from source sdpilon-toolbox"
+        )
+    catalog = json.loads((ROOT / "catalogs/workflows.json").read_text(encoding="utf-8"))
+    workflows = catalog.get("workflows", {})
+    if workflows.get("pipeline", {}).get("id") != "pipeline":
+        errors.append("catalogs/workflows.json: missing pipeline workflow entry")
+    elif workflows["pipeline"].get("version") != "1.1.0":
+        errors.append("catalogs/workflows.json: pipeline version must be 1.1.0")
+    elif not str(workflows["pipeline"].get("url", "")).startswith("https://"):
+        errors.append("catalogs/workflows.json: pipeline url must be HTTPS")
     return errors
 
 

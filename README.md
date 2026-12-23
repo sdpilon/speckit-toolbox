@@ -58,9 +58,21 @@ and report order within a severity.
 
 ### Bundle: `sdpilon-speckit-toolbox`
 
-`bundle/bundle.yml` pins `opencode-ask-questions` `2.1.0` and
-`analysis-review` `1.0.0`, targets the `opencode` integration, and is intended
-as the curated one-command install setup. Build it with:
+`bundle/bundle.yml` pins `opencode-ask-questions` `2.1.0`,
+`analysis-review` `1.0.0`, and the unmodified Guided SDD Pipeline workflow
+`pipeline` `1.1.0` via the `sdpilon-toolbox` catalog
+(`catalogs/workflows.json`), targets the `opencode` integration, and is
+intended as the curated one-command install setup. `pipeline` is
+community-authored and not in the default install-allowed workflow catalog, so
+the repo mirrors its upstream metadata (plus the default official workflows) in
+an installable private catalog. Register that catalog in a project before
+bundle install:
+
+```sh
+specify workflow catalog add https://raw.githubusercontent.com/sdpilon/speckit-toolbox/main/catalogs/workflows.json --name sdpilon-toolbox
+```
+
+Build the bundle with:
 
 ```sh
 specify bundle build --path bundle --output dist
@@ -169,7 +181,7 @@ the development loop, future customization layout, and release process.
 
 - Preset `opencode-ask-questions`: 2.1.0 (shared protocol layout).
 - Extension `analysis-review`: 1.0.0.
-- Bundle `sdpilon-speckit-toolbox`: 1.0.0.
+- Bundle `sdpilon-speckit-toolbox`: 1.1.0.
 
 See [`CHANGELOG.md`](CHANGELOG.md) for history.
 

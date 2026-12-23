@@ -15,7 +15,10 @@ This repository is a standalone Spec Kit toolbox containing:
   component set.
 - Future customizations should get their own directory under `presets/`,
   `extensions/`, `workflows/`, or `steps/` as appropriate, plus an entry in
-  `bundle/bundle.yml` when they belong in the curated install set.
+  `bundle/bundle.yml` when they belong in the curated install set. For
+  unmodified upstream components outside the default install-allowed catalogs,
+  add an install-allowed catalog entry under `catalogs/` instead of copying
+  source.
 
 Changes that expand scope into unrelated commands or core Spec Kit behavior
 are generally out of scope; open an issue first.
@@ -110,6 +113,12 @@ Always test against a throwaway project, never a real project.
 - **Keep bundle pins current.** When bumping a preset/extension version, update
   its pin in `bundle/bundle.yml` and bump the bundle version when the curated
   set changes.
+- **Existing catalog components stay unmodified.** Capabilities such as the
+  `pipeline` workflow are pinned directly in `bundle/bundle.yml` by id/version
+  and source; do not copy their source into this repository. Because `pipeline`
+  is community-authored and only in the discovery-only community workflow
+  catalog, `catalogs/workflows.json` is an install-allowed private catalog
+  that mirrors the upstream workflow metadata at a pinned version.
 
 ## Pull requests
 
