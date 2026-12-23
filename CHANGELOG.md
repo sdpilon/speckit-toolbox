@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0 - 2026-12-23
+
+### Added
+
+- Bundled the default `speckit` workflow (v1.0.2) and the default `bugfix` (v1.0.3) and `assess` (v1.0.0) bundles in `bundle/bundle.yml`.
+- Documented registering both the default workflow catalog and the toolbox workflow catalog.
+
+### Changed
+
+- Slimmed `catalogs/workflows.json` to the `pipeline` entry only; default official workflows now resolve directly from the default catalog.
+- Bumped bundle `sdpilon-speckit-toolbox` to `1.2.0`.
+
 ## 1.1.0 - 2026-12-22
 
 ### Added

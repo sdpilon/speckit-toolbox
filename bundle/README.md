@@ -11,8 +11,20 @@ Curated OpenCode Spec Kit toolkit containing:
   Pipeline chaining specify, clarify, plan, tasks, analyze, implement, and
   converge into one guided run. The pipeline is community-authored and not in
   the default install-allowed catalog, so `catalogs/workflows.json` mirrors its
-  upstream metadata (plus the default official workflows) as an installable
-  private catalog.
+  upstream metadata as an installable private catalog.
+- **workflow `speckit`** `1.0.2` (source: `default`, unmodified) — Full SDD
+  Cycle workflow with review gates
+- **bundle `bugfix`** `1.0.3` (source: `default`, unmodified) — expands to
+  extension `bug` and workflow `bugfix`
+- **bundle `assess`** `1.0.0` (source: `default`, unmodified) — expands to
+  extension `assess` and workflow `assess`
+
+Register both workflow catalogs in a project before install:
+
+```sh
+specify workflow catalog add https://raw.githubusercontent.com/github/spec-kit/main/workflows/catalog.json --name default
+specify workflow catalog add https://raw.githubusercontent.com/sdpilon/speckit-toolbox/main/catalogs/workflows.json --name sdpilon-toolbox
+```
 
 This bundle pins component versions for reproducible installs. Install it from
 a local checkout/artifact with `specify bundle install ./bundle` (requirements:

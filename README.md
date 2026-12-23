@@ -58,17 +58,24 @@ and report order within a severity.
 
 ### Bundle: `sdpilon-speckit-toolbox`
 
-`bundle/bundle.yml` pins `opencode-ask-questions` `2.1.0`,
-`analysis-review` `1.0.0`, and the unmodified Guided SDD Pipeline workflow
-`pipeline` `1.1.0` via the `sdpilon-toolbox` catalog
-(`catalogs/workflows.json`), targets the `opencode` integration, and is
-intended as the curated one-command install setup. `pipeline` is
-community-authored and not in the default install-allowed workflow catalog, so
-the repo mirrors its upstream metadata (plus the default official workflows) in
-an installable private catalog. Register that catalog in a project before
-bundle install:
+`bundle/bundle.yml` pins:
+
+- `opencode-ask-questions` `2.1.0` (preset)
+- `analysis-review` `1.0.0` (extension)
+- `speckit` `1.0.2` (default Full SDD Cycle workflow, source `default`)
+- `pipeline` `1.1.0` (Guided SDD Pipeline workflow, source `sdpilon-toolbox`)
+- `bugfix` `1.0.3` bundle (source `default`; expands to extension `bug` + workflow `bugfix`)
+- `assess` `1.0.0` bundle (source `default`; expands to extension `assess` + workflow `assess`)
+
+It targets the `opencode` integration and is intended as the curated one-command
+install setup. `pipeline` is community-authored and not in the default
+install-allowed workflow catalog, so `catalogs/workflows.json` is an
+install-allowed private catalog containing only the pinned upstream `pipeline`
+metadata. Register both the default workflow catalog and the toolbox catalog in
+a project before bundle install:
 
 ```sh
+specify workflow catalog add https://raw.githubusercontent.com/github/spec-kit/main/workflows/catalog.json --name default
 specify workflow catalog add https://raw.githubusercontent.com/sdpilon/speckit-toolbox/main/catalogs/workflows.json --name sdpilon-toolbox
 ```
 
@@ -181,7 +188,7 @@ the development loop, future customization layout, and release process.
 
 - Preset `opencode-ask-questions`: 2.1.0 (shared protocol layout).
 - Extension `analysis-review`: 1.0.0.
-- Bundle `sdpilon-speckit-toolbox`: 1.1.0.
+- Bundle `sdpilon-speckit-toolbox`: 1.2.0.
 
 See [`CHANGELOG.md`](CHANGELOG.md) for history.
 

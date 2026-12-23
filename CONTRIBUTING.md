@@ -118,7 +118,9 @@ Always test against a throwaway project, never a real project.
   and source; do not copy their source into this repository. Because `pipeline`
   is community-authored and only in the discovery-only community workflow
   catalog, `catalogs/workflows.json` is an install-allowed private catalog
-  that mirrors the upstream workflow metadata at a pinned version.
+  containing only the pinned upstream `pipeline` metadata. Official workflows
+  and bundles such as `speckit`, `bugfix`, and `assess` stay pinned directly to
+  the default catalogs.
 
 ## Pull requests
 

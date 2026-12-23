@@ -155,18 +155,55 @@ def check_bundle_manifest() -> list[str]:
             errors.append(
                 f"bundle/bundle.yml: does not pin {component} at current version {version}"
             )
-    for component in ("opencode-ask-questions", "analysis-review", "pipeline"):
+    for component in (
+        "opencode-ask-questions",
+        "analysis-review",
+        "speckit",
+        "pipeline",
+        "bugfix",
+        "assess",
+    ):
         if f"id: {component}" not in manifest:
             errors.append(f"bundle/bundle.yml: missing component id {component}")
-    if not re.search(
-        r"workflows:\s*\n\s+- id: pipeline\s*\n\s+version: \"1\.1\.0\"\s*\n\s+source: sdpilon-toolbox",
-        manifest,
-    ):
-        errors.append(
-            "bundle/bundle.yml: missing workflows pin pipeline 1.1.0 from source sdpilon-toolbox"
-        )
+    expected_pins = [
+        (
+            "workflow",
+            "speckit",
+            "1.0.2",
+            "default",
+            r"workflows:\s*\n\s+- id: speckit\s*\n\s+version: \"1\.0\.2\"\s*\n\s+source: default",
+        ),
+        (
+            "workflow",
+            "pipeline",
+            "1.1.0",
+            "sdpilon-toolbox",
+            r"workflows:\s*\n(?:\s+- id: [^\n]+\n\s+version: [^\n]+\n\s+source: [^\n]+\n)*\s+- id: pipeline\s*\n\s+version: \"1\.1\.0\"\s*\n\s+source: sdpilon-toolbox",
+        ),
+        (
+            "bundle",
+            "bugfix",
+            "1.0.3",
+            "default",
+            r"bundles:\s*\n(?:\s+- id: [^\n]+\n\s+version: [^\n]+\n\s+source: [^\n]+\n)*\s+- id: bugfix\s*\n\s+version: \"1\.0\.3\"\s*\n\s+source: default",
+        ),
+        (
+            "bundle",
+            "assess",
+            "1.0.0",
+            "default",
+            r"bundles:\s*\n(?:\s+- id: [^\n]+\n\s+version: [^\n]+\n\s+source: [^\n]+\n)*\s+- id: assess\s*\n\s+version: \"1\.0\.0\"\s*\n\s+source: default",
+        ),
+    ]
+    for kind, component, version, source, pattern in expected_pins:
+        if not re.search(pattern, manifest):
+            errors.append(
+                f"bundle/bundle.yml: missing {kind} pin {component} {version} from source {source}"
+            )
     catalog = json.loads((ROOT / "catalogs/workflows.json").read_text(encoding="utf-8"))
     workflows = catalog.get("workflows", {})
+    if set(workflows) != {"pipeline"}:
+        errors.append("catalogs/workflows.json: must contain only the pipeline workflow entry")
     if workflows.get("pipeline", {}).get("id") != "pipeline":
         errors.append("catalogs/workflows.json: missing pipeline workflow entry")
     elif workflows["pipeline"].get("version") != "1.1.0":

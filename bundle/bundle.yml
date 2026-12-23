@@ -3,9 +3,9 @@ schema_version: "1.1"
 bundle:
   id: sdpilon-speckit-toolbox
   name: "sdpilon SpecKit toolbox"
-  version: "1.1.0"
+  version: "1.2.0"
   role: "developer"
-  description: "Curated OpenCode Spec Kit toolbox: shared question-picker preset, interactive analysis-review extension, and the unmodified Guided SDD Pipeline workflow."
+  description: "Curated OpenCode Spec Kit toolbox: shared question-picker preset, interactive analysis-review extension, Guided SDD Pipeline and default Full SDD Cycle workflows, and the default bugfix and assess bundles."
   author: "sdpilon"
   license: "MIT"
 
@@ -26,9 +26,19 @@ provides:
       version: "1.0.0"
       priority: 10
   workflows:
+    - id: speckit
+      version: "1.0.2"
+      source: default
     - id: pipeline
       version: "1.1.0"
       source: sdpilon-toolbox
+  bundles:
+    - id: bugfix
+      version: "1.0.3"
+      source: default
+    - id: assess
+      version: "1.0.0"
+      source: default
 
 tags:
   - "opencode"
@@ -36,6 +46,7 @@ tags:
   - "preset"
   - "extension"
   - "workflow"
+  - "bundle"
   - "sdd"
   - "toolbox"
   - "spec-kit-bundle"

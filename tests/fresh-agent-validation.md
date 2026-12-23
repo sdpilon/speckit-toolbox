@@ -25,11 +25,12 @@ OpenCode subagent or session. Do not point the test at a real project.
       - `.specify/extensions.yml` records the optional `after_analyze` hook
         pointing at `speckit.analysis-review.walk`.
 - [ ] `specify bundle build --path bundle --output dist` builds
-      `dist/sdpilon-speckit-toolbox-1.1.0.zip` containing `bundle.yml` and
-      `README.md`; register `catalogs/workflows.json` (after publishing it)
-      with `specify workflow catalog add ... --name sdpilon-toolbox` and
-      confirm the pipeline ref resolves (custom preset/extension refs still
-      need their own install-allowed catalogs until published).
+      `dist/sdpilon-speckit-toolbox-1.2.0.zip` containing `bundle.yml` and
+      `README.md`; register both the default workflow catalog and
+      `catalogs/workflows.json` after publishing it (`--name default` and
+      `--name sdpilon-toolbox`) and confirm `speckit`, `pipeline`, `bugfix`,
+      and `assess` refs resolve (custom preset/extension refs still need their
+      own install-allowed catalogs until published).
 
 ## Preset regression checks
 
